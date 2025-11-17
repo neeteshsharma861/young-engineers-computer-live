@@ -1,0 +1,6 @@
+body{font-family:Arial, sans-serif; padding:20px; background:#f6f7fb;}
+header{margin-bottom:20px;}
+h1{color:#0b63ff;}
+.ok{background:#e6fff0;padding:10px;border-radius:6px;margin-top:10px;}
+.error{background:#ffe6e6;padding:10px;border-radius:6px;margin-top:10px;color:#8a1f1f;}
+.qr{margin-top:10px;width:120px;height:120px;}

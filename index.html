@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Young Engineers Computer Institute</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Young Engineers Computer Institute</h1>
+    <nav>
+      <a href="index.html">Home</a> |
+      <a href="certificate.html">Certificate Verification</a> |
+      <a href="admin.html">Admin Help</a>
+    </nav>
+  </header>
+
+  <section>
+    <h2>Online Admission Form</h2>
+    <form id="admissionForm">
+      <label>Name</label><br>
+      <input type="text" id="name" required><br>
+      <label>Phone</label><br>
+      <input type="text" id="phone" required><br>
+      <label>Course</label><br>
+      <input type="text" id="course" required><br>
+      <label>Message (optional)</label><br>
+      <textarea id="message"></textarea><br><br>
+      <button type="submit">Submit</button>
+    </form>
+    <p id="admissionStatus"></p>
+  </section>
+
+  <script>
+    document.getElementById('admissionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        course: document.getElementById('course').value,
+        message: document.getElementById('message').value
+      };
+      const statusEl = document.getElementById('admissionStatus');
+      statusEl.textContent = 'Submitting...';
+      try {
+        const resp = await fetch('/api/admissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (data.ok) {
+          statusEl.textContent = 'Admission submitted successfully. We will contact you soon.';
+          document.getElementById('admissionForm').reset();
+        } else {
+          statusEl.textContent = 'Error: ' + (data.error || 'Unknown error');
+        }
+      } catch (err) {
+        statusEl.textContent = 'Network error submitting form.';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Certificate Verification</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Certificate Verification</h1>
+  <p>Enter your certificate number exactly as printed (e.g., YECI-2025-001).</p>
+  <input id="certnum" placeholder="YECI-2025-001">
+  <button onclick="lookup()">Verify</button>
+  <div id="out"></div>
+
+  <script>
+    async function lookup() {
+      const q = document.getElementById('certnum').value.trim();
+      const out = document.getElementById('out');
+      if (!q) {
+        out.textContent = 'Please enter a certificate number.';
+        return;
+      }
+      out.textContent = 'Checking...';
+      try {
+        const resp = await fetch('/api/verify/' + encodeURIComponent(q));
+        if (resp.status === 404) {
+          out.innerHTML = '<div class="error">Certificate not found. Please check and try again.</div>';
+          return;
+        }
+        if (!resp.ok) {
+          out.innerHTML = '<div class="error">Error verifying certificate.</div>';
+          return;
+        }
+        const data = await resp.json();
+        if (data.ok && data.cert) {
+          const c = data.cert;
+          const qrUrl = '/api/certificates/' + encodeURIComponent(c.number) + '/qrcode';
+          out.innerHTML = `
+            <div class="ok">
+              <strong>Certificate Verified</strong><br>
+              Certificate No: ${c.number}<br>
+              Name: ${c.name}<br>
+              Course: ${c.course}<br>
+              Date: ${c.date}<br>
+              <img src="${qrUrl}" alt="QR Code for verification" class="qr">
+            </div>
+          `;
+        } else {
+          out.innerHTML = '<div class="error">Certificate not found.</div>';
+        }
+      } catch (err) {
+        out.innerHTML = '<div class="error">Network error.</div>';
+      }
+    }
+
+    // Auto-fill from URL query ?number=...
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const num = params.get('number');
+      if (num) {
+        document.getElementById('certnum').value = num;
+        lookup();
+      }
+    })();
+  </script>
+</body>
+</html>
